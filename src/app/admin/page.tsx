@@ -11,10 +11,12 @@ import {
   PropertyFaqItem,
 } from "@/lib/propertySeo";
 import AdminProjectManager from "@/components/AdminProjectManager";
+import AdminUserManager from "@/components/AdminUserManager";
 import {
   Lock,
   Building,
   Users,
+  ShieldCheck,
   Video,
   Plus,
   Trash2,
@@ -39,7 +41,7 @@ export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [passwordInput, setPasswordInput] = useState("");
   const [loginError, setLoginError] = useState("");
-  const [activeTab, setActiveTab] = useState<"properties" | "projects" | "leads" | "promotions">("properties");
+  const [activeTab, setActiveTab] = useState<"properties" | "projects" | "users" | "leads" | "promotions">("properties");
 
   // Data states
   const [properties, setProperties] = useState<any[]>([]);
@@ -616,6 +618,17 @@ export default function AdminPage() {
             </button>
 
             <button
+              onClick={() => setActiveTab("users")}
+              className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black flex items-center gap-2 transition ${activeTab === "users"
+                ? "bg-brand-black text-gold-400 shadow-gold border border-gold-500/30"
+                : "text-slate-600 hover:text-brand-black"
+                }`}
+            >
+              <ShieldCheck className="w-4 h-4" />
+              <span>Users &amp; Access</span>
+            </button>
+
+            <button
               onClick={() => setActiveTab("leads")}
               className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black flex items-center gap-2 transition ${activeTab === "leads"
                 ? "bg-brand-black text-gold-400 shadow-gold border border-gold-500/30"
@@ -781,6 +794,9 @@ export default function AdminPage() {
 
         {/* TAB 1.5: FLAGSHIP PROJECT CMS (AUREON BREEZE) */}
         {activeTab === "projects" && <AdminProjectManager />}
+
+        {/* TAB 1.75: VIEWER USERS & ACCESS CONTROL CENTER */}
+        {activeTab === "users" && <AdminUserManager />}
 
         {/* TAB 2: LEADS & INQUIRIES MANAGEMENT */}
         {activeTab === "leads" && (

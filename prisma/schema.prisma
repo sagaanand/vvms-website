@@ -182,3 +182,14 @@ model PromotionRequest {
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 }
+
+model ViewerUser {
+  id           String   @id @default(cuid())
+  name         String
+  username     String   @unique
+  phone        String?
+  passwordHash String
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
