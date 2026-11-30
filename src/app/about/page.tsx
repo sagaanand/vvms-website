@@ -7,6 +7,7 @@ import { useLanguage } from "@/lib/i18n";
 import { COMPANY_INFO } from "@/lib/constants";
 import ScrollReveal from "@/components/ScrollReveal";
 import { ParallaxLayer, ParallaxFloatingAccents } from "@/components/Parallax";
+import ContactSection from "@/components/ContactSection";
 import {
   Award,
   ShieldCheck,
@@ -257,32 +258,8 @@ export default function AboutPage() {
           </ScrollReveal>
         </div>
 
-        {/* Dual Office Invitation Styled in White & Gold */}
-        <div className="bg-gradient-to-r from-amber-50 via-white to-amber-50 text-slate-900 rounded-3xl p-8 sm:p-12 border-2 border-amber-300 shadow-xl text-center max-w-4xl mx-auto space-y-6">
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
-            Meet Er. J. Vairavel in Person
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600 max-w-2xl mx-auto font-medium">
-            Visit our Olaiyur Ring Road Headquarters in Trichy. Our team is available 7 days a week from 10:00 AM to 7:30 PM.
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <Link
-              href="/offices"
-              className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-black text-xs uppercase tracking-wide transition shadow-gold border border-amber-400"
-            >
-              View Office Locations & Maps
-            </Link>
-
-            <a
-              href={`tel:${COMPANY_INFO.phoneRaw}`}
-              className="px-6 py-3.5 rounded-2xl bg-white hover:bg-amber-50 text-slate-900 font-bold text-xs border border-amber-300 transition flex items-center gap-2 shadow-sm"
-            >
-              <Phone className="w-4 h-4 text-amber-600" />
-              <span>Call +91 73052 00754</span>
-            </a>
-          </div>
-        </div>
+        {/* Merged Contact & Office Consultation Section */}
+        <ContactSection />
       </div>
     </div>
   );

@@ -128,6 +128,40 @@ export default function HomePage() {
       {/* 0.5 PERMANENT FLAGSHIP PROJECT HERO: AUREON BREEZE */}
       <FlagshipProjectHero />
 
+      {/* 0.75 FLAGSHIP INITIATIVE BANNER: VVMS RENT TO OWN */}
+      <section className="bg-gradient-to-r from-[#14161A] via-[#20232B] to-[#14161A] border-b border-[#B78D42]/45 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="px-3 py-1 rounded-full bg-[#F9DB5C] text-[#202020] text-[10px] font-black uppercase tracking-wider">
+              {language === "ta" ? "VVMS சொந்த இல்லத் திட்டம்" : "VVMS Homeownership Initiative"}
+            </span>
+            <div>
+              <h2 className="text-sm sm:text-base font-black text-white">
+                {language === "ta"
+                  ? "RENT TO OWN – 1 BHK தனி வீடு (அண்ணா நகர், குண்டூர், திருச்சி)"
+                  : "RENT TO OWN – 1 BHK Independent House (Anna Nagar, Gundur, Trichy)"}
+              </h2>
+              <p className="text-xs text-slate-300">
+                {language === "ta" ? "கமிஷன் இல்லை • புரோக்கரேஜ் இல்லை • சிறப்பு சலுகை விலை " : "No Commission • No Brokerage • Special Offer "}
+                <span className="text-[#F9DB5C] font-black">₹16,99,000</span>{" "}
+                <span className="line-through text-slate-400">₹20,99,000</span>{" "}
+                {language === "ta" ? "(₹4,00,000 சேமிப்பு)" : "(Save ₹4,00,000)"}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5 flex-shrink-0">
+            <Link
+              href="/rent-to-own"
+              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#F6E785] via-[#F9DB5C] to-[#B78D42] text-[#202020] font-black text-xs uppercase tracking-wider shadow-gold inline-flex items-center gap-1.5 hover:brightness-105 transition"
+            >
+              <span>{language === "ta" ? "Rent to OWN விவரங்கள்" : "Explore Rent to OWN"}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* 1. LUXURY HYBRID GLASS HERO IN CHARCOAL BLACK & BRAND GOLD PALETTE WITH PARALLAX */}
       <section className="relative bg-[#202020] text-[#F2F2F2] pt-10 sm:pt-14 pb-20 sm:pb-28 overflow-hidden border-b border-[#B78D42]/35 parallax-container">
         {/* Full-width cycling architectural backdrop with Parallax scrolling */}

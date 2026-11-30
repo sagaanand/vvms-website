@@ -63,7 +63,7 @@ export async function generateMetadata({
       ];
   const canonical =
     property.canonicalUrl ||
-    `https://imclass.co.in/properties/${property.slug}`;
+    `https://veeduveettumanaisanthai.in/properties/${property.slug}`;
 
   return {
     title,
@@ -111,7 +111,7 @@ export default async function PropertyDetailPage({
     faqs = [];
   }
 
-  const baseUrl = "https://imclass.co.in";
+  const baseUrl = "https://veeduveettumanaisanthai.in";
   const propertyUrl = property.canonicalUrl || `${baseUrl}/properties/${property.slug}`;
 
   // 1. GEO & SEO: RealEstateListing + Place + GeoCoordinates JSON-LD

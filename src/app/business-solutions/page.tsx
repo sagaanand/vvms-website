@@ -1,16 +1,21 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/lib/i18n";
 import { COMPANY_INFO } from "@/lib/constants";
 import { getWhatsAppUrl } from "@/lib/utils";
+import { getAttributionParams, trackVvmsEvent } from "@/lib/analytics";
 import HeroSlider, { HeroSlide } from "@/components/HeroSlider";
 import ScrollReveal from "@/components/ScrollReveal";
 import { ParallaxFloatingAccents } from "@/components/Parallax";
+import IntelligenceSection from "@/components/IntelligenceSection";
+import AcademySection from "@/components/AcademySection";
 import {
   Briefcase,
+  BarChart3,
+  BookOpen,
   Video,
   Bot,
   Car,
@@ -60,7 +65,20 @@ export interface BusinessServiceItem {
 
 export default function BusinessSolutionsPage() {
   const { language } = useLanguage();
+  const [hubSection, setHubSection] = useState<"solutions" | "intelligence" | "academy">("solutions");
   const [activeTab, setActiveTab] = useState<string>("representation");
+
+  useEffect(() => {
+    const syncFromHash = () => {
+      const h = window.location.hash;
+      if (h === "#intelligence") setHubSection("intelligence");
+      else if (h === "#academy") setHubSection("academy");
+      else if (h === "#solutions") setHubSection("solutions");
+    };
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, []);
   const [submitted, setSubmitted] = useState(false);
   const [inquiryForm, setInquiryForm] = useState({
     promoterName: "",
@@ -393,10 +411,30 @@ export default function BusinessSolutionsPage() {
     SIX_END_TO_END_SERVICES.find((s) => s.id === activeTab) || SIX_END_TO_END_SERVICES[0];
   const ActiveIcon = activeService.icon;
 
-  const handleInquirySubmit = (e: React.FormEvent) => {
+  const handleInquirySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!inquiryForm.promoterName || !inquiryForm.phone) return;
     setSubmitted(true);
+
+    try {
+      await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: inquiryForm.promoterName,
+          phone: inquiryForm.phone,
+          leadType: "Business Mandate Inquiry",
+          propertyTitle: inquiryForm.projectName || "New Layout Mandate",
+          preferredLocality: inquiryForm.locality,
+          message: `Scale: ${inquiryForm.unitsPlots} | Service: ${inquiryForm.serviceNeeded}`,
+          source: "BUSINESS_SOLUTIONS",
+          ...getAttributionParams(),
+        }),
+      });
+      trackVvmsEvent("vvms_business_mandate_submit", { service: inquiryForm.serviceNeeded });
+    } catch {
+      // non-blocking before WhatsApp redirect
+    }
 
     const waMsg = encodeURIComponent(
       `Hello VVMS Management, I am interested in partner services for my real estate layout in Tiruchirappalli:\n\n• Promoter/Firm: ${inquiryForm.promoterName}\n• Phone: ${inquiryForm.phone}\n• Layout/Project: ${inquiryForm.projectName || "New Layout"}\n• Locality: ${inquiryForm.locality}\n• Scale: ${inquiryForm.unitsPlots}\n• Required Service: ${inquiryForm.serviceNeeded}\n\nPlease schedule an in-person mandate review at your Olaiyur Ring Road Head Office.`
@@ -412,7 +450,75 @@ export default function BusinessSolutionsPage() {
     <div className="min-h-screen bg-[#F2F2F2] pb-20 relative overflow-hidden blueprint-grid-bg">
       <ParallaxFloatingAccents variant="gold" />
 
-      {/* 1. Hero Carousel with Built-in Parallax */}
+      {/* Integrated Business Solutions Hub Navigation (Solutions + Intelligence + Academy) */}
+      <div className="bg-[#202020] border-b border-[#B78D42]/40 sticky top-20 z-40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[11px] font-black uppercase tracking-widest text-[#F9DB5C] hidden md:inline">
+            VVMS Business &amp; Knowledge Hub
+          </span>
+          <div className="flex flex-wrap items-center gap-1.5 w-full md:w-auto justify-center md:justify-end">
+            <button
+              type="button"
+              onClick={() => {
+                setHubSection("solutions");
+                window.history.replaceState(null, "", "#solutions");
+              }}
+              className={`px-3.5 py-2 rounded-xl text-xs font-black inline-flex items-center gap-1.5 transition ${
+                hubSection === "solutions"
+                  ? "bg-gradient-to-r from-[#F6E785] via-[#F9DB5C] to-[#B78D42] text-[#202020] shadow-sm"
+                  : "bg-white/10 text-slate-200 hover:bg-white/20"
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>Business Solutions</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setHubSection("intelligence");
+                window.history.replaceState(null, "", "#intelligence");
+              }}
+              className={`px-3.5 py-2 rounded-xl text-xs font-black inline-flex items-center gap-1.5 transition ${
+                hubSection === "intelligence"
+                  ? "bg-gradient-to-r from-[#F6E785] via-[#F9DB5C] to-[#B78D42] text-[#202020] shadow-sm"
+                  : "bg-white/10 text-slate-200 hover:bg-white/20"
+              }`}
+            >
+              <BarChart3 className="w-3.5 h-3.5" />
+              <span>Market Intelligence</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setHubSection("academy");
+                window.history.replaceState(null, "", "#academy");
+              }}
+              className={`px-3.5 py-2 rounded-xl text-xs font-black inline-flex items-center gap-1.5 transition ${
+                hubSection === "academy"
+                  ? "bg-gradient-to-r from-[#F6E785] via-[#F9DB5C] to-[#B78D42] text-[#202020] shadow-sm"
+                  : "bg-white/10 text-slate-200 hover:bg-white/20"
+              }`}
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>Real Estate Academy</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {hubSection === "intelligence" ? (
+        <div id="intelligence" className="relative z-10">
+          <IntelligenceSection />
+        </div>
+      ) : hubSection === "academy" ? (
+        <div id="academy" className="relative z-10">
+          <AcademySection />
+        </div>
+      ) : (
+        <>
+          {/* 1. Hero Carousel with Built-in Parallax */}
       <HeroSlider slides={businessSlides} />
 
       {/* Notice & Scope Banner */}
@@ -864,6 +970,8 @@ export default function BusinessSolutionsPage() {
           </div>
         </ScrollReveal>
       </section>
+        </>
+      )}
     </div>
   );
 }

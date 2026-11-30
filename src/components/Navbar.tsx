@@ -58,13 +58,12 @@ export default function Navbar() {
 
   const navLinks = [
     { href: "/", label: t.nav.home, icon: Home },
+    { href: "/rent-to-own", label: t.nav.rentToOwn, icon: KeyRound },
     { href: "/services", label: t.nav.services, icon: Briefcase },
     { href: "/construction", label: t.nav.construction, icon: HardHat },
-    { href: "/intelligence", label: t.nav.intelligence, icon: BarChart3 },
-    { href: "/academy", label: t.nav.academy, icon: BookOpen },
     { href: "/business-solutions", label: t.nav.businessSolutions, icon: Layers },
-    { href: "/about", label: t.nav.about, icon: UserCheck },
-    { href: "/contact", label: t.nav.contact, icon: PhoneCall },
+    { href: "/promotion-packages", label: t.nav.promotionPackages, icon: Share2 },
+    { href: "/about", label: t.nav.aboutContact, icon: UserCheck },
   ];
 
   const whatsappMessage = encodeURIComponent(

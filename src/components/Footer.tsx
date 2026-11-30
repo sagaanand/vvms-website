@@ -210,8 +210,18 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="inline-block py-1 text-slate-200 hover:text-[#F2F2F2] transition font-medium">
-                  • {t.nav.contact}
+                <Link href="/rent-to-own" className="inline-block py-1 text-[#F9DB5C] hover:text-white transition font-bold">
+                  • {t.nav.rentToOwn}
+                </Link>
+              </li>
+              <li>
+                <Link href="/promotion-packages" className="inline-block py-1 text-slate-200 hover:text-[#22CDE1] transition font-medium">
+                  • {t.nav.promotionPackages}
+                </Link>
+              </li>
+              <li>
+                <Link href="/about#contact" className="inline-block py-1 text-slate-200 hover:text-[#F2F2F2] transition font-medium">
+                  • {t.nav.aboutContact}
                 </Link>
               </li>
             </ul>
@@ -244,12 +254,12 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/intelligence" className="inline-block py-1 text-slate-200 hover:text-[#F9DB5C] transition font-medium">
+                <Link href="/business-solutions#intelligence" className="inline-block py-1 text-slate-200 hover:text-[#F9DB5C] transition font-medium">
                   • Trichy SRO Guideline Comps
                 </Link>
               </li>
               <li>
-                <Link href="/academy" className="inline-block py-1 text-slate-200 hover:text-[#22CDE1] transition font-medium">
+                <Link href="/business-solutions#academy" className="inline-block py-1 text-slate-200 hover:text-[#22CDE1] transition font-medium">
                   • Due Diligence Academy
                 </Link>
               </li>

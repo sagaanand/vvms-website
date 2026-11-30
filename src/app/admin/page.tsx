@@ -804,7 +804,7 @@ export default function AdminPage() {
             {/* Filter toolbar */}
             <div className="flex items-center gap-2 overflow-x-auto pb-2">
               <span className="text-xs font-bold text-slate-600">Filter:</span>
-              {["All", "Property Site Visit", "Construction Inquiry", "Survey Requirement", "General Contact"].map(
+              {["All", "Rent to Own - Customer Interest", "Rent to Own - Owner Partner", "Promotion Package Inquiry", "Property Site Visit", "Construction Inquiry", "Survey Requirement", "General Contact"].map(
                 (type) => (
                   <button
                     key={type}
@@ -1476,7 +1476,7 @@ export default function AdminPage() {
                     <label className="block font-bold text-slate-700 mb-1">Canonical URL (Optional)</label>
                     <input
                       type="text"
-                      placeholder="https://imclass.co.in/properties/..."
+                      placeholder="https://veeduveettumanaisanthai.in/properties/..."
                       value={propertyForm.canonicalUrl}
                       onChange={(e) => setPropertyForm({ ...propertyForm, canonicalUrl: e.target.value })}
                       className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 font-medium"

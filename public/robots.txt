@@ -1,13 +1,15 @@
-# https://imclass.co.in/robots.txt
-# Comprehensive search engine and AI crawler rules for Veedu Veettumanai Santhai (VVMS)
+# https://veeduveettumanaisanthai.in/robots.txt
+# Search engine and AI crawler rules for Veedu Veettumanai Santhai (VVMS)
 
 User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /api/admin
+Disallow: /viewer
+Disallow: /api/viewer
 Disallow: /_next/
 
-# AI Search Engines & LLM Discovery Crawlers (Allowed for full AI visibility)
+# AI Search Engines & LLM Discovery Crawlers
 User-agent: GPTBot
 Allow: /
 
@@ -38,12 +40,5 @@ Allow: /
 User-agent: cohere-ai
 Allow: /
 
-User-agent: Omgilibot
-Allow: /
-
-User-agent: FacebookBot
-Allow: /
-
-# Canonical Sitemap and LLM Context Reference
-Sitemap: https://imclass.co.in/sitemap.xml
-# LLM Context: https://imclass.co.in/llms.txt
+Sitemap: https://veeduveettumanaisanthai.in/sitemap.xml
+# LLM Context: https://veeduveettumanaisanthai.in/llms.txt

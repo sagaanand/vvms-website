@@ -18,6 +18,9 @@ export interface Translations {
     offices: string;
     contact: string;
     promote: string;
+    rentToOwn: string;
+    promotionPackages: string;
+    aboutContact: string;
     admin: string;
     whatsappUs: string;
     callNow: string;
@@ -172,6 +175,9 @@ export const translations: Record<Language, Translations> = {
       offices: "Offices",
       contact: "Contact",
       promote: "List Property",
+      rentToOwn: "Rent to OWN",
+      promotionPackages: "Promotion Packages",
+      aboutContact: "About & Contact",
       admin: "Staff Portal",
       whatsappUs: "WhatsApp Us",
       callNow: "Call +91 73052 00754",
@@ -335,6 +341,9 @@ export const translations: Record<Language, Translations> = {
       offices: "அலுவலகங்கள்",
       contact: "தொடர்புக்கு",
       promote: "விளம்பரம் செய்ய",
+      rentToOwn: "வாடகை → சொந்த வீடு",
+      promotionPackages: "விளம்பர தொகுப்புகள்",
+      aboutContact: "எங்களைப் பற்றி & தொடர்பு",
       admin: "ஊழியர் தளம்",
       whatsappUs: "வாட்ஸ்அப் செய்யவும்",
       callNow: "அழைக்க: +91 73052 00754",

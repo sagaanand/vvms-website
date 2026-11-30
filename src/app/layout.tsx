@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 import { LanguageProvider } from "@/lib/i18n";
 import Navbar from "@/components/Navbar";
@@ -8,7 +9,7 @@ import ScrollProgress from "@/components/ScrollProgress";
 import BackToTop from "@/components/BackToTop";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://imclass.co.in"),
+  metadataBase: new URL("https://veeduveettumanaisanthai.in"),
   title: "Veedu Veettumanai Santhai Pvt Ltd | Trichy Real Estate & Turnkey Construction | Er. J. Vairavel",
   description:
     "Official portal of Veedu Veettumanai Santhai Pvt Ltd, founded by Er. J. Vairavel (Civil Engineer). Explore DTCP/RERA plots, luxury villas, and turnkey house construction across Tiruchirappalli (Trichy) with 1,900+ YouTube video walkthroughs.",
@@ -25,12 +26,20 @@ export const metadata: Metadata = {
     "Panjappur Bus Stand Plots",
     "Vayalur Road Villas",
   ],
-  authors: [{ name: "Er. J. Vairavel", url: "https://imclass.co.in" }],
+  authors: [{ name: "Er. J. Vairavel", url: "https://veeduveettumanaisanthai.in" }],
+  alternates: {
+    canonical: "https://veeduveettumanaisanthai.in",
+    languages: {
+      "en-IN": "https://veeduveettumanaisanthai.in",
+      "ta-IN": "https://veeduveettumanaisanthai.in",
+      "x-default": "https://veeduveettumanaisanthai.in",
+    },
+  },
   openGraph: {
     title: "Veedu Veettumanai Santhai Pvt Ltd | Er. J. Vairavel (Civil Engineer)",
     description:
       "Trichy's most trusted real estate & turnkey construction firm. 125K+ YouTube subscribers, 1,900+ video walkthroughs, and 100% legal scrutiny.",
-    url: "https://imclass.co.in",
+    url: "https://veeduveettumanaisanthai.in",
     siteName: "Veedu Veettumanai Santhai Pvt Ltd",
     images: [
       {
@@ -63,7 +72,7 @@ export default function RootLayout({
   const realEstateAgentSchema = {
     "@context": "https://schema.org",
     "@type": "RealEstateAgent",
-    "@id": "https://imclass.co.in/#realestateagent",
+    "@id": "https://veeduveettumanaisanthai.in/#realestateagent",
     name: "Veedu Veettumanai Santhai Pvt Ltd",
     alternateName: ["வீடு வீட்டுமனை சந்தை", "VVMS", "VVMS Trichy"],
     founder: {
@@ -95,9 +104,9 @@ export default function RootLayout({
         jobTitle: "Managing Director"
       }
     ],
-    url: "https://imclass.co.in",
-    logo: "https://imclass.co.in/images/logo.png",
-    image: "https://imclass.co.in/images/logo.png",
+    url: "https://veeduveettumanaisanthai.in",
+    logo: "https://veeduveettumanaisanthai.in/images/logo.png",
+    image: "https://veeduveettumanaisanthai.in/images/logo.png",
     telephone: "+91-7305200754",
     email: "contact@veeduveettumanaisanthai.in",
     priceRange: "₹₹ - ₹₹₹",
@@ -176,11 +185,11 @@ export default function RootLayout({
   const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    "@id": "https://imclass.co.in/#website",
-    url: "https://imclass.co.in",
+    "@id": "https://veeduveettumanaisanthai.in/#website",
+    url: "https://veeduveettumanaisanthai.in",
     name: "Veedu Veettumanai Santhai Pvt Ltd",
     publisher: {
-      "@id": "https://imclass.co.in/#realestateagent"
+      "@id": "https://veeduveettumanaisanthai.in/#realestateagent"
     }
   };
 
@@ -189,7 +198,7 @@ export default function RootLayout({
       <head>
         <meta name="theme-color" content="#202020" />
         <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-        <link rel="author" href="https://imclass.co.in/llms.txt" />
+        <link rel="author" href="https://veeduveettumanaisanthai.in/llms.txt" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(realEstateAgentSchema) }}
@@ -204,6 +213,27 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased min-h-screen flex flex-col bg-slate-50 text-slate-900">
+        <noscript>
+          <iframe
+            src="https://www.googletagmanager.com/ns.html?id=GTM-MRBR7RNG"
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
+        <Script
+          id="gtm-script"
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-MRBR7RNG"
+          strategy="afterInteractive"
+        />
+        <Script id="gtm-datalayer" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+          `}
+        </Script>
         <LanguageProvider>
           <ScrollProgress />
           <Navbar />

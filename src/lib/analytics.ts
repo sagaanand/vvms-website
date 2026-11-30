@@ -34,6 +34,24 @@ export function trackAureonEvent(
   window.dispatchEvent(new CustomEvent("vvms_analytics", { detail: payload }));
 }
 
+export function trackVvmsEvent(
+  event: string,
+  params: Record<string, string | number | boolean | undefined> = {}
+): void {
+  if (typeof window === "undefined") return;
+  const payload = {
+    event,
+    timestamp: new Date().toISOString(),
+    ...params,
+  };
+
+  if (Array.isArray(window.dataLayer)) {
+    window.dataLayer.push(payload);
+  }
+
+  window.dispatchEvent(new CustomEvent("vvms_analytics", { detail: payload }));
+}
+
 export function getAttributionParams() {
   if (typeof window === "undefined") {
     return {
