@@ -38,6 +38,7 @@ model Property {
   images             String   // JSON string array of URLs
   features           String   // JSON string array of amenity badges
   isFeatured         Boolean  @default(false)
+  isSponsored        Boolean  @default(false)
   isSold             Boolean  @default(false)
   viewsCount         Int      @default(0)
 

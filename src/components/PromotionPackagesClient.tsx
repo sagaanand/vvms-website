@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import {
   CheckCircle2,
   Globe,
-  Sparkles,
+  ShieldCheck,
   ArrowRight,
   MapPin,
   Phone,
@@ -154,7 +154,7 @@ export default function PromotionPackagesClient() {
       <section className="relative overflow-hidden bg-gradient-to-b from-[#202020] via-[#17191E] to-[#14161A] border-b border-[#B78D42]/30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 text-center space-y-5">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#F9DB5C]/10 border border-[#B78D42]/50 text-[#F9DB5C] text-xs font-black uppercase tracking-widest">
-            <Sparkles className="w-3.5 h-3.5 text-[#22CDE1]" />
+            <ShieldCheck className="w-3.5 h-3.5 text-[#22CDE1]" />
             <span>VVMS Digital Property Marketing</span>
           </div>
 

@@ -91,6 +91,7 @@ const TABLE_STATEMENTS = [
     "images" TEXT NOT NULL,
     "features" TEXT NOT NULL,
     "isFeatured" BOOLEAN NOT NULL DEFAULT false,
+    "isSponsored" BOOLEAN NOT NULL DEFAULT false,
     "isSold" BOOLEAN NOT NULL DEFAULT false,
     "viewsCount" INTEGER NOT NULL DEFAULT 0,
     "seoTitle" TEXT,
@@ -364,6 +365,13 @@ export async function ensureDbInitialized(): Promise<void> {
           } catch {
             // Column already exists
           }
+        }
+        try {
+          await prisma.$executeRawUnsafe(
+            `ALTER TABLE "Property" ADD COLUMN "isSponsored" BOOLEAN NOT NULL DEFAULT false`
+          );
+        } catch {
+          // Column already exists
         }
         await seedFlagshipProjectIfMissing();
       } catch (err) {

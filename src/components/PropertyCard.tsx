@@ -42,6 +42,7 @@ export interface PropertyData {
   youtubeVideoId?: string | null;
   coverImage: string;
   isFeatured?: boolean;
+  isSponsored?: boolean;
   isSold?: boolean;
 }
 
@@ -88,10 +89,12 @@ export default function PropertyCard({ property, onWatchVideo }: PropertyCardPro
             </div>
           )}
 
-          {/* Sample Specimen Demonstration Badge */}
-          <div className="absolute top-3 right-3 bg-[#202020]/90 text-[#F6E785] text-[10px] font-bold px-2.5 py-1 rounded-md backdrop-blur-sm border border-[#B78D42]/40 shadow-sm">
-            {language === "ta" ? "மாதிரி முன்னோட்டம்" : "Sample Specimen"}
-          </div>
+          {/* Sponsored Badge (Only when marked Sponsored in Admin) */}
+          {property.isSponsored && (
+            <div className="absolute top-3 right-3 bg-gradient-to-r from-[#F6E785] via-[#F9DB5C] to-[#B78D42] text-[#202020] text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md shadow-gold border border-[#B78D42]">
+              {language === "ta" ? "சிறப்பு விளம்பரம்" : "Sponsored"}
+            </div>
+          )}
 
           {/* YouTube Walkthrough Button Badge */}
           <button

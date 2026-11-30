@@ -109,7 +109,7 @@ export async function PATCH(
       }
     }
 
-    const boolFields = ["bankLoanEligible", "isFeatured", "isSold"];
+    const boolFields = ["bankLoanEligible", "isFeatured", "isSponsored", "isSold"];
     for (const field of boolFields) {
       if (body[field] !== undefined) {
         data[field] = Boolean(body[field]);

@@ -52,7 +52,7 @@ export async function GET(request: Request) {
 
     const properties = await prisma.property.findMany({
       where,
-      orderBy,
+      orderBy: [{ isSponsored: "desc" }, orderBy],
     });
 
     return NextResponse.json({ success: true, properties });
@@ -207,6 +207,7 @@ export async function POST(request: Request) {
         images,
         features,
         isFeatured: Boolean(body.isFeatured),
+        isSponsored: Boolean(body.isSponsored),
         isSold: Boolean(body.isSold),
 
         // Editable SEO

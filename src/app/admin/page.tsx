@@ -71,6 +71,7 @@ export default function AdminPage() {
     approvalStatus: "DTCP & RERA Approved",
     bankLoanEligible: true,
     isFeatured: true,
+    isSponsored: false,
     youtubeUrl: "",
     youtubeVideoId: "",
     coverImage: "/images/hero-villa.jpg",
@@ -247,6 +248,7 @@ export default function AdminPage() {
       approvalStatus: prop.approvalStatus || "DTCP & RERA Approved",
       bankLoanEligible: prop.bankLoanEligible !== false,
       isFeatured: Boolean(prop.isFeatured),
+      isSponsored: Boolean(prop.isSponsored),
       youtubeUrl: prop.youtubeUrl || "",
       youtubeVideoId: prop.youtubeVideoId || "",
       coverImage: prop.coverImage || "/images/hero-villa.jpg",
@@ -1419,6 +1421,15 @@ export default function AdminPage() {
                         className="rounded border-slate-300"
                       />
                       <span>Feature on Homepage Marketplace</span>
+                    </label>
+                    <label className="inline-flex items-center gap-2 font-bold text-amber-800 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={propertyForm.isSponsored}
+                        onChange={(e) => setPropertyForm({ ...propertyForm, isSponsored: e.target.checked })}
+                        className="rounded border-amber-400"
+                      />
+                      <span>Sponsored Property</span>
                     </label>
                   </div>
                 </>

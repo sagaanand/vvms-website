@@ -20,7 +20,6 @@ import {
   KeyRound,
   ChevronDown,
   Building2,
-  Sparkles,
   Send,
   XCircle,
 } from "lucide-react";
@@ -212,7 +211,7 @@ export default function RentToOwnClient() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7 space-y-6">
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#F9DB5C]/10 border border-[#B78D42]/50 text-[#F9DB5C] text-xs font-black uppercase tracking-widest">
-                <Sparkles className="w-3.5 h-3.5 text-[#22CDE1]" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#22CDE1]" />
                 <span>A VVMS Homeownership Initiative</span>
               </div>
 

@@ -36,7 +36,6 @@ import {
   TrendingUp,
   MapPin,
   Clock,
-  Sparkles,
   Award,
 } from "lucide-react";
 import { Youtube } from "@/components/icons/YoutubeIcon";
