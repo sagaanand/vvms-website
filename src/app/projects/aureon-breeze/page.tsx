@@ -100,6 +100,15 @@ export default async function AureonBreezePage() {
         }
       : null;
 
+  const publicProject = {
+    ...project,
+    plots: project.plots.map((p) => ({
+      ...p,
+      availability: "AVAILABLE",
+      notes: null,
+    })),
+  };
+
   return (
     <>
       <script
@@ -112,7 +121,7 @@ export default async function AureonBreezePage() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
         />
       )}
-      <AureonBreezeClient project={project} />
+      <AureonBreezeClient project={publicProject} />
     </>
   );
 }

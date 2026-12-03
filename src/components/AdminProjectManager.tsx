@@ -535,6 +535,7 @@ export default function AdminProjectManager() {
                   <tr>
                     <th className="p-2.5">Plot #</th>
                     <th className="p-2.5">Area (sq.ft)</th>
+                    <th className="p-2.5">Dimensions</th>
                     <th className="p-2.5">Category</th>
                     <th className="p-2.5">Facing</th>
                     <th className="p-2.5">Road (ft)</th>
@@ -546,6 +547,7 @@ export default function AdminProjectManager() {
                     <tr key={plot.id} className="hover:bg-slate-50">
                       <td className="p-2.5 font-black">#{plot.plotNumber}</td>
                       <td className="p-2.5 font-bold">{plot.areaSqFt}</td>
+                      <td className="p-2.5 text-slate-600 font-medium">{plot.dimensions || "—"}</td>
                       <td className="p-2.5 text-slate-600">{plot.category || "Standard"}</td>
                       <td className="p-2.5">
                         <select

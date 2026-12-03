@@ -8,6 +8,7 @@ import {
   Box,
   Compass,
   LogOut,
+  Map as MapIcon,
   Maximize2,
   MessageCircle,
   RotateCcw,
@@ -22,9 +23,19 @@ import {
   Move,
 } from "lucide-react";
 import type { PlotItem } from "@/components/ProjectMasterLayout";
+import AureonCycles2DMap from "@/components/AureonCycles2DMap";
+import AureonThreeScene from "@/components/AureonThreeScene";
 import { COMPANY_INFO } from "@/lib/constants";
 import { getWhatsAppUrl } from "@/lib/utils";
 import { trackAureonEvent } from "@/lib/analytics";
+import { buildMiniFootprintPoints, getAureonPlotPolygon } from "@/lib/aureonPlotPolygons";
+import {
+  getPlotStatusNote,
+  normalizePlotStatus,
+  PlotStatus,
+  STATUS_COLORS,
+  STATUS_LABEL,
+} from "@/lib/aureonStatus";
 
 interface ProjectLayout3DClientProps {
   projectName: string;
@@ -34,80 +45,7 @@ interface ProjectLayout3DClientProps {
   viewerName?: string | null;
 }
 
-type PlotStatus = "AVAILABLE" | "BOOKED" | "BLOCKED" | "SOLD";
-
-const STATUS_LABEL: Record<PlotStatus, string> = {
-  AVAILABLE: "Available",
-  BOOKED: "Booked",
-  BLOCKED: "Blocked",
-  SOLD: "Sold",
-};
-
-const STATUS_COLORS: Record<
-  PlotStatus,
-  {
-    top: string;
-    topHover: string;
-    border: string;
-    wall: string;
-    badge: string;
-    dot: string;
-  }
-> = {
-  AVAILABLE: {
-    top: "rgba(16, 185, 129, 0.20)",
-    topHover: "rgba(16, 185, 129, 0.42)",
-    border: "rgba(16, 185, 129, 0.85)",
-    wall: "rgba(5, 150, 105, 0.75)",
-    badge: "bg-emerald-500/20 text-emerald-300 border-emerald-400/50",
-    dot: "bg-emerald-400",
-  },
-  BOOKED: {
-    top: "rgba(245, 158, 11, 0.28)",
-    topHover: "rgba(245, 158, 11, 0.48)",
-    border: "rgba(245, 158, 11, 0.90)",
-    wall: "rgba(217, 119, 6, 0.80)",
-    badge: "bg-amber-500/20 text-amber-300 border-amber-400/50",
-    dot: "bg-amber-400",
-  },
-  BLOCKED: {
-    top: "rgba(100, 116, 139, 0.36)",
-    topHover: "rgba(100, 116, 139, 0.56)",
-    border: "rgba(148, 163, 184, 0.85)",
-    wall: "rgba(71, 85, 105, 0.85)",
-    badge: "bg-slate-500/30 text-slate-200 border-slate-400/50",
-    dot: "bg-slate-400",
-  },
-  SOLD: {
-    top: "rgba(239, 68, 68, 0.34)",
-    topHover: "rgba(239, 68, 68, 0.52)",
-    border: "rgba(248, 113, 113, 0.95)",
-    wall: "rgba(185, 28, 28, 0.85)",
-    badge: "bg-red-500/20 text-red-300 border-red-400/50",
-    dot: "bg-red-400",
-  },
-};
-
-function normalizeStatus(status?: string | null): PlotStatus {
-  if (status === "BOOKED" || status === "RESERVED") return "BOOKED";
-  if (status === "BLOCKED") return "BLOCKED";
-  if (status === "SOLD") return "SOLD";
-  return "AVAILABLE";
-}
-
-function getStatusNote(status: PlotStatus, notes?: string | null): string {
-  if (notes) return notes;
-  switch (status) {
-    case "BOOKED":
-      return "This plot is currently booked. Enquire to join the waitlist or explore adjacent available plots.";
-    case "BLOCKED":
-      return "This plot is temporarily blocked by management. Contact our advisor for release updates.";
-    case "SOLD":
-      return "This plot has been sold. Enquire for similar available plots in this phase.";
-    default:
-      return "This plot is available for booking. Enquire now for pricing, legal verification & site visit.";
-  }
-}
+type StudioMode = "cycles2d" | "webgl3d" | "brochure3d";
 
 export default function ProjectLayout3DClient({
   projectName,
@@ -117,6 +55,8 @@ export default function ProjectLayout3DClient({
   viewerName = null,
 }: ProjectLayout3DClientProps) {
   const router = useRouter();
+  const [studioMode, setStudioMode] = useState<StudioMode>("cycles2d");
+
   const [tiltX, setTiltX] = useState<number>(46);
   const [rotateZ, setRotateZ] = useState<number>(-14);
   const [zoom, setZoom] = useState<number>(1.05);
@@ -124,7 +64,13 @@ export default function ProjectLayout3DClient({
 
   const [phaseFilter, setPhaseFilter] = useState<string>("All");
   const [statusFilter, setStatusFilter] = useState<string>("All");
+  const [categoryFilter, setCategoryFilter] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [focusRequest, setFocusRequest] = useState<{
+    phase: string;
+    plotNumber: string;
+    seq: number;
+  } | null>(null);
 
   const [plotsState, setPlotsState] = useState<PlotItem[]>(plots);
   const [selectedPlot, setSelectedPlot] = useState<PlotItem | null>(null);
@@ -163,10 +109,20 @@ export default function ProjectLayout3DClient({
   const statusCounts = useMemo(() => {
     const counts = { AVAILABLE: 0, BOOKED: 0, BLOCKED: 0, SOLD: 0 };
     for (const p of plotsState) {
-      counts[normalizeStatus(p.availability)] += 1;
+      counts[normalizePlotStatus(p.availability)] += 1;
     }
     return counts;
   }, [plotsState]);
+
+  const selectedPolygon = useMemo(() => {
+    if (!selectedPlot) return null;
+    const poly = getAureonPlotPolygon(selectedPlot.phase, selectedPlot.plotNumber);
+    if (!poly || !poly.boundaryCoordsFt.length) return null;
+    return {
+      ...poly,
+      svgPoints: buildMiniFootprintPoints(poly.boundaryCoordsFt),
+    };
+  }, [selectedPlot]);
 
   const applyPreset = (preset: "isometric" | "birdseye" | "topdown") => {
     if (preset === "isometric") {
@@ -193,8 +149,8 @@ export default function ProjectLayout3DClient({
     trackAureonEvent("aureon_plot_select", {
       phase: plot.phase,
       plotNumber: plot.plotNumber,
-      availability: normalizeStatus(plot.availability),
-      viewMode: "3d",
+      availability: normalizePlotStatus(plot.availability),
+      viewMode: studioMode,
     });
   };
 
@@ -233,17 +189,27 @@ export default function ProjectLayout3DClient({
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return;
-    const match = interactivePlots.find(
-      (p) =>
-        p.plotNumber.toLowerCase() === q &&
-        (phaseFilter === "All" || p.phase === phaseFilter)
-    ) || interactivePlots.find((p) => p.plotNumber.toLowerCase() === q);
+    const raw = searchQuery.trim().toUpperCase().replace(/^#/, "");
+    if (!raw) return;
+    const isExt = raw.startsWith("E");
+    const stripped = raw.replace(/^EXT-?|^E/, "");
+
+    const match =
+      plotsState.find(
+        (p) =>
+          p.plotNumber.toLowerCase() === stripped.toLowerCase() &&
+          (isExt
+            ? p.phase === "AUREON BREEZE EXTENSION"
+            : phaseFilter === "All" || p.phase === phaseFilter)
+      ) || plotsState.find((p) => p.plotNumber.toLowerCase() === raw.toLowerCase());
 
     if (match) {
       handleSelectPlot(match);
-      // Center camera gently toward the matched plot
+      setFocusRequest((prev) => ({
+        phase: match.phase,
+        plotNumber: match.plotNumber,
+        seq: (prev?.seq || 0) + 1,
+      }));
       if (match.coordX != null && match.coordY != null) {
         const normX = (match.coordX + (match.coordW || 0) / 2) / 1728 - 0.5;
         const normY = (match.coordY + (match.coordH || 0) / 2) / 1224 - 0.5;
@@ -293,7 +259,7 @@ export default function ProjectLayout3DClient({
     router.refresh();
   };
 
-  const selectedStatus = selectedPlot ? normalizeStatus(selectedPlot.availability) : "AVAILABLE";
+  const selectedStatus = selectedPlot ? normalizePlotStatus(selectedPlot.availability) : "AVAILABLE";
 
   return (
     <div className="h-screen w-screen overflow-hidden flex flex-col bg-[#0B0E14] text-white select-none">
@@ -324,7 +290,7 @@ export default function ProjectLayout3DClient({
               <h1 className="text-sm sm:text-base font-black tracking-tight text-white">
                 {projectName}{" "}
                 <span className="text-[#F9DB5C]">
-                  {canEdit ? "Admin 3D Layout" : "3D Layout Availability"}
+                  {canEdit ? "Admin Availability Studio" : "Availability Explorer"}
                 </span>
               </h1>
               {!canEdit && viewerName && (
@@ -335,13 +301,13 @@ export default function ProjectLayout3DClient({
             </div>
             <p className="text-[10px] text-slate-400 hidden md:block">
               {canEdit
-                ? "Admin-only 3D view • Drag to pan • Scroll to zoom • Click any plot to view or update status"
-                : "Read-only availability view • Drag to pan • Scroll to zoom • Click any plot for availability & details"}
+                ? "Click any plot across 2D Cycles Map or WebGL 3D Walkthrough to inspect or update live status"
+                : "Read-only availability explorer • Switch between 2D Cycles Map & WebGL 3D Walkthrough"}
             </p>
           </div>
         </div>
 
-        {/* Search & Phase Filters */}
+        {/* Search, Phase & Studio Mode Switcher */}
         <div className="flex flex-wrap items-center gap-2">
           <form onSubmit={handleSearchSubmit} className="relative">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
@@ -349,16 +315,16 @@ export default function ProjectLayout3DClient({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Jump to Plot #..."
+              placeholder="Plot # (55, E12)..."
               className="w-32 sm:w-40 pl-8 pr-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-[#F9DB5C]"
             />
           </form>
 
-          <div className="hidden lg:flex items-center gap-1 bg-white/5 p-1 rounded-xl border border-white/10 text-[11px] font-bold">
+          <div className="hidden xl:flex items-center gap-1 bg-white/5 p-1 rounded-xl border border-white/10 text-[11px] font-bold">
             {[
               { id: "All", label: `All (${plots.length})` },
               { id: "AUREON BREEZE", label: "Main (169)" },
-              { id: "AUREON BREEZE EXTENSION", label: "Extension (89)" },
+              { id: "AUREON BREEZE EXTENSION", label: "Ext (89)" },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -378,296 +344,356 @@ export default function ProjectLayout3DClient({
           <div className="flex items-center gap-1 bg-white/5 p-1 rounded-xl border border-white/10 text-[11px] font-bold">
             <button
               type="button"
-              onClick={() => applyPreset("isometric")}
-              className={`px-2.5 py-1 rounded-lg transition ${
-                tiltX >= 40 ? "bg-cyan-500 text-[#0B0E14] font-black" : "text-slate-300 hover:text-white"
+              onClick={() => setStudioMode("cycles2d")}
+              className={`px-2.5 py-1 rounded-lg inline-flex items-center gap-1 transition ${
+                studioMode === "cycles2d"
+                  ? "bg-emerald-500 text-[#0B0E14] font-black"
+                  : "text-slate-300 hover:text-white"
               }`}
             >
-              3D Iso
+              <MapIcon className="w-3 h-3" />
+              <span>2D Cycles</span>
             </button>
             <button
               type="button"
-              onClick={() => applyPreset("birdseye")}
-              className={`px-2.5 py-1 rounded-lg transition ${
-                tiltX > 0 && tiltX < 40 ? "bg-cyan-500 text-[#0B0E14] font-black" : "text-slate-300 hover:text-white"
+              onClick={() => setStudioMode("webgl3d")}
+              className={`px-2.5 py-1 rounded-lg inline-flex items-center gap-1 transition ${
+                studioMode === "webgl3d"
+                  ? "bg-[#F9DB5C] text-[#202020] font-black"
+                  : "text-slate-300 hover:text-white"
               }`}
             >
-              Bird&apos;s Eye
+              <Box className="w-3 h-3" />
+              <span>3D WebGL</span>
             </button>
             <button
               type="button"
-              onClick={() => applyPreset("topdown")}
+              onClick={() => setStudioMode("brochure3d")}
               className={`px-2.5 py-1 rounded-lg transition ${
-                tiltX === 0 ? "bg-cyan-500 text-[#0B0E14] font-black" : "text-slate-300 hover:text-white"
+                studioMode === "brochure3d"
+                  ? "bg-cyan-500 text-[#0B0E14] font-black"
+                  : "text-slate-300 hover:text-white"
               }`}
             >
-              2D Flat
+              Brochure
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main 3D Interactive Stage */}
-      <div
-        className="flex-1 relative overflow-hidden cursor-grab active:cursor-grabbing flex items-center justify-center"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 45%, #1D2432 0%, #0E121A 55%, #07090D 100%)",
-          perspective: "1700px",
-        }}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerLeave={onPointerUp}
-        onWheel={onWheel}
-      >
-        {/* Top-Left Status Filter Pills */}
-        <div className="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-1.5 bg-[#141821]/85 backdrop-blur-md border border-white/10 rounded-2xl p-1.5 text-[11px] font-bold">
-          <button
-            type="button"
-            onClick={() => setStatusFilter("All")}
-            className={`px-2.5 py-1 rounded-xl transition ${
-              statusFilter === "All" ? "bg-white text-[#0B0E14] font-black" : "text-slate-300 hover:bg-white/10"
-            }`}
-          >
-            All ({plots.length})
-          </button>
-          {(["AVAILABLE", "BOOKED", "BLOCKED", "SOLD"] as PlotStatus[]).map((st) => {
-            const active = statusFilter === st;
-            return (
-              <button
-                key={st}
-                type="button"
-                onClick={() => setStatusFilter(active ? "All" : st)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl transition ${
-                  active ? "bg-white/20 text-white ring-1 ring-white/40" : "text-slate-300 hover:bg-white/10"
-                }`}
-              >
-                <span className={`w-2 h-2 rounded-full ${STATUS_COLORS[st].dot}`} />
-                <span>
-                  {STATUS_LABEL[st]} ({statusCounts[st]})
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Live Hover HUD Pill */}
-        {hoveredPlot && (
-          <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none px-4 py-1.5 rounded-full bg-[#141821]/95 border border-[#F9DB5C]/60 shadow-xl text-xs font-bold flex items-center gap-2 whitespace-nowrap">
-            <span className="text-[#F9DB5C] font-black">Plot #{hoveredPlot.plotNumber}</span>
-            <span className="text-slate-400">•</span>
-            <span className="text-slate-200">
-              {hoveredPlot.phase === "AUREON BREEZE EXTENSION" ? "Extension" : "Main"}
-            </span>
-            <span className="text-slate-400">•</span>
-            <span className="text-white">{hoveredPlot.areaSqFt} sq.ft</span>
-            <span className="text-slate-400">•</span>
-            <span
-              className={`px-2 py-0.5 rounded-md border text-[10px] font-black uppercase ${
-                STATUS_COLORS[normalizeStatus(hoveredPlot.availability)].badge
+      {/* Main Interactive Stage */}
+      <div className="flex-1 relative overflow-hidden">
+        {/* Top-Left Status & Category Filter Pills */}
+        <div className="absolute top-3 left-3 z-20 flex flex-col gap-1.5 max-w-[calc(100%-1.5rem)]">
+          <div className="flex flex-wrap items-center gap-1.5 bg-[#141821]/88 backdrop-blur-md border border-white/10 rounded-2xl p-1.5 text-[11px] font-bold">
+            <button
+              type="button"
+              onClick={() => setStatusFilter("All")}
+              className={`px-2.5 py-1 rounded-xl transition ${
+                statusFilter === "All" ? "bg-white text-[#0B0E14] font-black" : "text-slate-300 hover:bg-white/10"
               }`}
             >
-              {STATUS_LABEL[normalizeStatus(hoveredPlot.availability)]}
-            </span>
-          </div>
-        )}
-
-        {/* 3D Architectural Model Board */}
-        <div
-          className="relative shrink-0 transition-transform duration-150 ease-out"
-          style={{
-            width: "1152px",
-            height: "816px",
-            transformStyle: "preserve-3d",
-            transform: `translate3d(${pan.x}px, ${pan.y}px, 0px) scale(${zoom}) rotateX(${tiltX}deg) rotateZ(${rotateZ}deg)`,
-          }}
-        >
-          {/* Architectural 3D Board Thickness / Base Slab */}
-          <div
-            className="absolute inset-0 rounded-xl bg-[#181D27] border-2 border-[#B78D42]/60"
-            style={{
-              transform: "translateZ(-14px)",
-              boxShadow: "0 45px 95px rgba(0, 0, 0, 0.85)",
-            }}
-          />
-
-          {/* Ground Plane Image */}
-          <div
-            className="absolute inset-0 rounded-xl overflow-hidden border border-[#B78D42]/40 bg-white"
-            style={{ transform: "translateZ(0px)" }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={masterLayoutImage}
-              alt="AUREON BREEZE 3D Master Layout"
-              draggable={false}
-              className="w-full h-full object-fill block pointer-events-none"
-            />
-          </div>
-
-          {/* 3D Extruded Plot Blocks Layer */}
-          <div
-            className="absolute inset-0"
-            style={{ transformStyle: "preserve-3d" }}
-          >
-            {interactivePlots.map((plot) => {
-              const status = normalizeStatus(plot.availability);
-              const palette = STATUS_COLORS[status];
-              const isSelected = selectedPlot?.id === plot.id;
-              const isHovered = hoveredPlot?.id === plot.id;
-              const isMatch =
-                (phaseFilter === "All" || plot.phase === phaseFilter) &&
-                (statusFilter === "All" || status === statusFilter) &&
-                (!searchQuery.trim() ||
-                  plot.plotNumber.toLowerCase().includes(searchQuery.trim().toLowerCase()));
-
-              const zLift = !isMatch ? 1 : isSelected ? 22 : isHovered ? 14 : 6;
-              const leftPct = (plot.coordX! / 1728) * 100;
-              const topPct = (plot.coordY! / 1224) * 100;
-              const widthPct = (plot.coordW! / 1728) * 100;
-              const heightPct = (plot.coordH! / 1224) * 100;
-
+              All ({plotsState.length})
+            </button>
+            {(["AVAILABLE", "BOOKED", "BLOCKED", "SOLD"] as PlotStatus[]).map((st) => {
+              const active = statusFilter === st;
               return (
                 <button
-                  key={plot.id}
+                  key={st}
                   type="button"
-                  data-plot-node="true"
-                  onMouseEnter={() => setHoveredPlot(plot)}
-                  onMouseLeave={() => setHoveredPlot((prev) => (prev?.id === plot.id ? null : prev))}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleSelectPlot(plot);
-                  }}
-                  aria-label={`${plot.phase} Plot ${plot.plotNumber}, ${plot.areaSqFt} sq.ft, ${STATUS_LABEL[status]}`}
-                  className="absolute cursor-pointer transition-transform duration-150 focus:outline-none"
-                  style={{
-                    left: `${leftPct}%`,
-                    top: `${topPct}%`,
-                    width: `${widthPct}%`,
-                    height: `${heightPct}%`,
-                    transformStyle: "preserve-3d",
-                    transform: `translateZ(${zLift}px)`,
-                    opacity: isMatch ? 1 : 0.25,
-                    backgroundColor: isSelected
-                      ? "rgba(249, 219, 92, 0.48)"
-                      : isHovered
-                      ? palette.topHover
-                      : palette.top,
-                    border: isSelected
-                      ? "2px solid #F9DB5C"
-                      : `1px solid ${palette.border}`,
-                    boxShadow: isSelected
-                      ? "0 0 18px rgba(249, 219, 92, 0.85)"
-                      : tiltX > 5
-                      ? `2px 4px 6px rgba(0,0,0,0.35)`
-                      : "none",
-                  }}
+                  onClick={() => setStatusFilter(active ? "All" : st)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl transition ${
+                    active ? "bg-white/20 text-white ring-1 ring-white/40" : "text-slate-300 hover:bg-white/10"
+                  }`}
                 >
-                  {/* 3D Front Extrusion Skirt */}
-                  {tiltX > 8 && isMatch && (
-                    <span
-                      className="absolute left-0 right-0 bottom-0 pointer-events-none"
-                      style={{
-                        height: `${zLift}px`,
-                        backgroundColor: isSelected ? "#B78D42" : palette.wall,
-                        transformOrigin: "bottom",
-                        transform: "rotateX(-90deg)",
-                      }}
-                    />
-                  )}
-                  {/* 3D Right Extrusion Skirt */}
-                  {tiltX > 8 && isMatch && (
-                    <span
-                      className="absolute top-0 bottom-0 right-0 pointer-events-none"
-                      style={{
-                        width: `${zLift}px`,
-                        backgroundColor: isSelected ? "#8A6627" : palette.wall,
-                        transformOrigin: "right",
-                        transform: "rotateY(90deg)",
-                      }}
-                    />
-                  )}
+                  <span className={`w-2 h-2 rounded-full ${STATUS_COLORS[st].dot}`} />
+                  <span>
+                    {STATUS_LABEL[st]} ({statusCounts[st]})
+                  </span>
                 </button>
               );
             })}
           </div>
+
+          <div className="hidden sm:flex flex-wrap items-center gap-1 bg-[#141821]/85 backdrop-blur-md border border-white/10 rounded-xl p-1 text-[10px] font-bold w-fit">
+            {["All", "Luxury", "Premium", "Classic"].map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategoryFilter(cat)}
+                className={`px-2.5 py-0.5 rounded-lg transition ${
+                  categoryFilter === cat
+                    ? "bg-cyan-500 text-[#0B0E14] font-black"
+                    : "text-slate-300 hover:bg-white/10"
+                }`}
+              >
+                {cat === "All" ? "All Categories" : cat}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Bottom-Left Floating 3D Camera Gimbal */}
-        <div className="absolute bottom-3 left-3 z-20 bg-[#141821]/90 backdrop-blur-md border border-white/15 rounded-2xl p-3 space-y-2.5 text-xs shadow-2xl w-64">
-          <div className="flex items-center justify-between text-[11px] font-black text-slate-300 uppercase tracking-wider">
-            <span className="inline-flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-[#F9DB5C]" />
-              3D Camera Controls
-            </span>
-            <button
-              type="button"
-              onClick={() => applyPreset("isometric")}
-              className="text-[10px] text-[#F9DB5C] hover:underline font-bold"
-            >
-              Reset
-            </button>
-          </div>
+        {/* Mode 1: Ray-Traced Cycles 2D SVG Polygon Availability Map */}
+        {studioMode === "cycles2d" && (
+          <AureonCycles2DMap
+            plots={plotsState}
+            selectedPlot={selectedPlot}
+            onSelectPlot={handleSelectPlot}
+            phaseFilter={phaseFilter}
+            statusFilter={statusFilter}
+            categoryFilter={categoryFilter}
+            searchQuery={searchQuery}
+          />
+        )}
 
-          <div className="space-y-1">
-            <div className="flex justify-between text-[10px] text-slate-400 font-bold">
-              <span>3D Tilt Angle</span>
-              <span className="text-white">{tiltX}°</span>
+        {/* Mode 2: WebGL Three.js 3D Architectural Walkthrough */}
+        {studioMode === "webgl3d" && (
+          <AureonThreeScene
+            plots={plotsState}
+            selectedPlot={selectedPlot}
+            onSelectPlot={handleSelectPlot}
+            phaseFilter={phaseFilter}
+            statusFilter={statusFilter}
+            categoryFilter={categoryFilter}
+            searchQuery={searchQuery}
+            focusRequest={focusRequest}
+            showAvailabilityColors={true}
+          />
+        )}
+
+        {/* Mode 3: Classic Brochure CSS 3D Board */}
+        {studioMode === "brochure3d" && (
+          <div
+            className="w-full h-full relative overflow-hidden cursor-grab active:cursor-grabbing flex items-center justify-center"
+            style={{
+              background:
+                "radial-gradient(circle at 50% 45%, #1D2432 0%, #0E121A 55%, #07090D 100%)",
+              perspective: "1700px",
+            }}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerLeave={onPointerUp}
+            onWheel={onWheel}
+          >
+            {hoveredPlot && (
+              <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none px-4 py-1.5 rounded-full bg-[#141821]/95 border border-[#F9DB5C]/60 shadow-xl text-xs font-bold flex items-center gap-2 whitespace-nowrap">
+                <span className="text-[#F9DB5C] font-black">Plot #{hoveredPlot.plotNumber}</span>
+                <span className="text-slate-400">•</span>
+                <span className="text-slate-200">
+                  {hoveredPlot.phase === "AUREON BREEZE EXTENSION" ? "Extension" : "Main"}
+                </span>
+                <span className="text-slate-400">•</span>
+                <span className="text-white">{hoveredPlot.areaSqFt} sq.ft</span>
+                <span className="text-slate-400">•</span>
+                <span
+                  className={`px-2 py-0.5 rounded-md border text-[10px] font-black uppercase ${
+                    STATUS_COLORS[normalizePlotStatus(hoveredPlot.availability)].badge
+                  }`}
+                >
+                  {STATUS_LABEL[normalizePlotStatus(hoveredPlot.availability)]}
+                </span>
+              </div>
+            )}
+
+            <div
+              className="relative shrink-0 transition-transform duration-150 ease-out"
+              style={{
+                width: "1152px",
+                height: "816px",
+                transformStyle: "preserve-3d",
+                transform: `translate3d(${pan.x}px, ${pan.y}px, 0px) scale(${zoom}) rotateX(${tiltX}deg) rotateZ(${rotateZ}deg)`,
+              }}
+            >
+              <div
+                className="absolute inset-0 rounded-xl bg-[#181D27] border-2 border-[#B78D42]/60"
+                style={{
+                  transform: "translateZ(-14px)",
+                  boxShadow: "0 45px 95px rgba(0, 0, 0, 0.85)",
+                }}
+              />
+              <div
+                className="absolute inset-0 rounded-xl overflow-hidden border border-[#B78D42]/40 bg-white"
+                style={{ transform: "translateZ(0px)" }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={masterLayoutImage}
+                  alt="AUREON BREEZE Brochure Master Layout"
+                  draggable={false}
+                  className="w-full h-full object-fill block pointer-events-none"
+                />
+              </div>
+              <div className="absolute inset-0" style={{ transformStyle: "preserve-3d" }}>
+                {interactivePlots.map((plot) => {
+                  const status = normalizePlotStatus(plot.availability);
+                  const palette = STATUS_COLORS[status];
+                  const isSelected = selectedPlot?.id === plot.id;
+                  const isHovered = hoveredPlot?.id === plot.id;
+                  const isMatch =
+                    (phaseFilter === "All" || plot.phase === phaseFilter) &&
+                    (statusFilter === "All" || status === statusFilter) &&
+                    (categoryFilter === "All" ||
+                      (plot.category || "").toLowerCase() === categoryFilter.toLowerCase()) &&
+                    (!searchQuery.trim() ||
+                      plot.plotNumber.toLowerCase().includes(searchQuery.trim().toLowerCase()));
+
+                  const zLift = !isMatch ? 1 : isSelected ? 22 : isHovered ? 14 : 6;
+                  return (
+                    <button
+                      key={plot.id}
+                      type="button"
+                      data-plot-node="true"
+                      onMouseEnter={() => setHoveredPlot(plot)}
+                      onMouseLeave={() => setHoveredPlot((prev) => (prev?.id === plot.id ? null : prev))}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSelectPlot(plot);
+                      }}
+                      aria-label={`${plot.phase} Plot ${plot.plotNumber}, ${plot.areaSqFt} sq.ft, ${STATUS_LABEL[status]}`}
+                      className="absolute cursor-pointer transition-transform duration-150 focus:outline-none"
+                      style={{
+                        left: `${(plot.coordX! / 1728) * 100}%`,
+                        top: `${(plot.coordY! / 1224) * 100}%`,
+                        width: `${(plot.coordW! / 1728) * 100}%`,
+                        height: `${(plot.coordH! / 1224) * 100}%`,
+                        transformStyle: "preserve-3d",
+                        transform: `translateZ(${zLift}px)`,
+                        opacity: isMatch ? 1 : 0.25,
+                        backgroundColor: isSelected
+                          ? "rgba(249, 219, 92, 0.48)"
+                          : isHovered
+                          ? palette.topHover
+                          : palette.top,
+                        border: isSelected ? "2px solid #F9DB5C" : `1px solid ${palette.border}`,
+                        boxShadow: isSelected
+                          ? "0 0 18px rgba(249, 219, 92, 0.85)"
+                          : tiltX > 5
+                          ? "2px 4px 6px rgba(0,0,0,0.35)"
+                          : "none",
+                      }}
+                    >
+                      {tiltX > 8 && isMatch && (
+                        <span
+                          className="absolute left-0 right-0 bottom-0 pointer-events-none"
+                          style={{
+                            height: `${zLift}px`,
+                            backgroundColor: isSelected ? "#B78D42" : palette.wall,
+                            transformOrigin: "bottom",
+                            transform: "rotateX(-90deg)",
+                          }}
+                        />
+                      )}
+                      {tiltX > 8 && isMatch && (
+                        <span
+                          className="absolute top-0 bottom-0 right-0 pointer-events-none"
+                          style={{
+                            width: `${zLift}px`,
+                            backgroundColor: isSelected ? "#8A6627" : palette.wall,
+                            transformOrigin: "right",
+                            transform: "rotateY(90deg)",
+                          }}
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <input
-              type="range"
-              min={0}
-              max={62}
-              value={tiltX}
-              onChange={(e) => setTiltX(Number(e.target.value))}
-              aria-label="3D Tilt Angle"
-              className="w-full accent-[#F9DB5C] h-1.5 bg-white/10 rounded-lg cursor-pointer"
-            />
-          </div>
 
-          <div className="flex items-center justify-between gap-1.5 pt-0.5">
-            <button
-              type="button"
-              onClick={() => setRotateZ((r) => r - 15)}
-              className="flex-1 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center gap-1 font-bold text-[11px]"
-              aria-label="Rotate 3D view left"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>-15°</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setRotateZ((r) => r + 15)}
-              className="flex-1 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center gap-1 font-bold text-[11px]"
-              aria-label="Rotate 3D view right"
-            >
-              <RotateCw className="w-3.5 h-3.5" />
-              <span>+15°</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setZoom((z) => Math.max(0.35, Number((z - 0.2).toFixed(2))))}
-              className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20"
-              aria-label="Zoom out 3D view"
-            >
-              <ZoomOut className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setZoom((z) => Math.min(2.6, Number((z + 0.2).toFixed(2))))}
-              className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20"
-              aria-label="Zoom in 3D view"
-            >
-              <ZoomIn className="w-3.5 h-3.5" />
-            </button>
+            <div className="absolute bottom-3 left-3 z-20 bg-[#141821]/90 backdrop-blur-md border border-white/15 rounded-2xl p-3 space-y-2.5 text-xs shadow-2xl w-64">
+              <div className="flex items-center justify-between text-[11px] font-black text-slate-300 uppercase tracking-wider">
+                <span className="inline-flex items-center gap-1.5">
+                  <Layers className="w-3.5 h-3.5 text-[#F9DB5C]" />
+                  Brochure Controls
+                </span>
+                <button
+                  type="button"
+                  onClick={() => applyPreset("isometric")}
+                  className="text-[10px] text-[#F9DB5C] hover:underline font-bold"
+                >
+                  Reset
+                </button>
+              </div>
+              <div className="grid grid-cols-3 gap-1 text-[10px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => applyPreset("isometric")}
+                  className="py-1 rounded bg-white/10 hover:bg-white/20"
+                >
+                  3D Iso
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyPreset("birdseye")}
+                  className="py-1 rounded bg-white/10 hover:bg-white/20"
+                >
+                  Bird&apos;s Eye
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyPreset("topdown")}
+                  className="py-1 rounded bg-white/10 hover:bg-white/20"
+                >
+                  2D Flat
+                </button>
+              </div>
+              <div className="space-y-1">
+                <div className="flex justify-between text-[10px] text-slate-400 font-bold">
+                  <span>3D Tilt Angle</span>
+                  <span className="text-white">{tiltX}°</span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={62}
+                  value={tiltX}
+                  onChange={(e) => setTiltX(Number(e.target.value))}
+                  aria-label="3D Tilt Angle"
+                  className="w-full accent-[#F9DB5C] h-1.5 bg-white/10 rounded-lg cursor-pointer"
+                />
+              </div>
+              <div className="flex items-center justify-between gap-1.5 pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => setRotateZ((r) => r - 15)}
+                  className="flex-1 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center gap-1 font-bold text-[11px]"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>-15°</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRotateZ((r) => r + 15)}
+                  className="flex-1 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center gap-1 font-bold text-[11px]"
+                >
+                  <RotateCw className="w-3.5 h-3.5" />
+                  <span>+15°</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setZoom((z) => Math.max(0.35, Number((z - 0.2).toFixed(2))))}
+                  className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20"
+                  aria-label="Zoom out"
+                >
+                  <ZoomOut className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setZoom((z) => Math.min(2.6, Number((z + 0.2).toFixed(2))))}
+                  className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20"
+                  aria-label="Zoom in"
+                >
+                  <ZoomIn className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="text-[10px] text-slate-400 flex items-center gap-1">
+                <Move className="w-3 h-3 text-cyan-400" />
+                <span>Drag to pan • {Math.round(zoom * 100)}% zoom</span>
+              </div>
+            </div>
           </div>
-
-          <div className="text-[10px] text-slate-400 flex items-center gap-1">
-            <Move className="w-3 h-3 text-cyan-400" />
-            <span>Drag anywhere to pan • {Math.round(zoom * 100)}% zoom</span>
-          </div>
-        </div>
+        )}
 
         {/* Right / Bottom Slide-Over Plot Details Drawer */}
         {selectedPlot && (
@@ -683,10 +709,10 @@ export default function ProjectLayout3DClient({
                   >
                     {STATUS_LABEL[selectedStatus]}
                   </span>
-                  {selectedPlot.category && (
+                  {(selectedPlot.category || selectedPolygon?.category) && (
                     <span className="px-2 py-0.5 rounded-lg bg-cyan-500/20 text-[#22CDE1] border border-[#22CDE1]/40 font-bold text-[11px] inline-flex items-center gap-1">
                       <Tag className="w-3 h-3" />
-                      {selectedPlot.category}
+                      {selectedPlot.category || selectedPolygon?.category}
                     </span>
                   )}
                 </div>
@@ -694,14 +720,32 @@ export default function ProjectLayout3DClient({
                   {selectedPlot.phase}
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setSelectedPlot(null)}
-                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300"
-                aria-label="Close plot details"
-              >
-                <X className="w-4 h-4" />
-              </button>
+
+              <div className="flex items-center gap-1.5">
+                {selectedPolygon?.svgPoints && (
+                  <div
+                    className="w-16 h-12 rounded-lg bg-white/95 border border-white/20 flex items-center justify-center p-1"
+                    title="2D Plot Footprint"
+                  >
+                    <svg viewBox="0 0 100 70" className="w-full h-full">
+                      <polygon
+                        points={selectedPolygon.svgPoints}
+                        fill="rgba(249, 219, 92, 0.35)"
+                        stroke="#0f172a"
+                        strokeWidth="2.2"
+                      />
+                    </svg>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setSelectedPlot(null)}
+                  className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300"
+                  aria-label="Close plot details"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5 text-xs">
@@ -713,12 +757,15 @@ export default function ProjectLayout3DClient({
                 <div className="text-sm font-black text-[#F9DB5C] mt-0.5">
                   {selectedPlot.areaSqFt} sq.ft
                 </div>
+                <div className="text-[10px] text-slate-400">
+                  {(selectedPlot.areaSqFt * 0.092903).toFixed(1)} m²
+                </div>
               </div>
 
               <div className="bg-white/5 border border-white/10 rounded-xl p-2.5">
                 <span className="text-slate-400 text-[10px] font-bold block">Dimensions</span>
                 <div className="text-xs font-bold text-white mt-0.5">
-                  {selectedPlot.dimensions || "Verify with Advisor"}
+                  {selectedPlot.dimensions || selectedPolygon?.dimensions || "Verify with Advisor"}
                 </div>
               </div>
 
@@ -810,7 +857,7 @@ export default function ProjectLayout3DClient({
               </div>
             ) : (
               <p className="text-[11px] text-slate-300 leading-relaxed bg-white/5 border border-white/10 rounded-xl p-3">
-                {getStatusNote(selectedStatus, selectedPlot.notes)}
+                {getPlotStatusNote(selectedStatus, selectedPlot.notes)}
               </p>
             )}
 

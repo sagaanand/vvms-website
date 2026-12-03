@@ -8,6 +8,7 @@ import {
   AUREON_BREEZE_SEED,
 } from "@/lib/aureonBreezeData";
 import { AUREON_PLOT_COORDS } from "@/lib/aureonPlotCoords";
+import { getAureonPlotPolygon } from "@/lib/aureonPlotPolygons";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
@@ -270,6 +271,26 @@ async function seedFlagshipProjectIfMissing() {
       where: { id: project.id },
       data: AUREON_BREEZE_SEED,
     });
+  } else {
+    // Safely append new 3D architectural renders to gallery if missing
+    try {
+      const existingGallery: string[] = JSON.parse(project.galleryImages || "[]");
+      const renders = [
+        "/images/projects/aureon-breeze/aerial-3d.png",
+        "/images/projects/aureon-breeze/gate-view-3d.png",
+      ];
+      const missingRenders = renders.filter((src) => !existingGallery.includes(src));
+      if (missingRenders.length > 0) {
+        project = await prisma.project.update({
+          where: { id: project.id },
+          data: {
+            galleryImages: JSON.stringify([...existingGallery, ...missingRenders]),
+          },
+        });
+      }
+    } catch {
+      // ignore invalid JSON
+    }
   }
 
   const coordMap = new Map(
@@ -283,13 +304,15 @@ async function seedFlagshipProjectIfMissing() {
     const allPlots = [...AUREON_BREEZE_PLOTS, ...AUREON_BREEZE_EXTENSION_PLOTS];
     for (const p of allPlots) {
       const c = coordMap.get(`${p.phase}:${p.plotNumber}`);
+      const poly = getAureonPlotPolygon(p.phase, p.plotNumber);
       await prisma.projectPlot.create({
         data: {
           projectId: project.id,
           phase: p.phase,
           plotNumber: p.plotNumber,
           areaSqFt: p.areaSqFt,
-          category: p.category || null,
+          dimensions: poly?.dimensions || null,
+          category: poly?.category || p.category || null,
           availability: p.availability || "AVAILABLE",
           coordX: c?.x ?? null,
           coordY: c?.y ?? null,
@@ -309,13 +332,15 @@ async function seedFlagshipProjectIfMissing() {
       data: { availability: "BOOKED" },
     });
 
-    // Sync coordinates from AUREON_PLOT_COORDS whenever missing or refined
+    // Safely backfill missing coordinates, dimensions, and category without altering availability or notes
     const existingPlots = await prisma.projectPlot.findMany({
       where: { projectId: project.id },
       select: {
         id: true,
         phase: true,
         plotNumber: true,
+        dimensions: true,
+        category: true,
         coordX: true,
         coordY: true,
         coordW: true,
@@ -324,6 +349,9 @@ async function seedFlagshipProjectIfMissing() {
     });
     for (const row of existingPlots) {
       const c = coordMap.get(`${row.phase}:${row.plotNumber}`);
+      const poly = getAureonPlotPolygon(row.phase, row.plotNumber);
+      const patch: Record<string, unknown> = {};
+
       if (
         c &&
         (row.coordX !== c.x ||
@@ -331,9 +359,22 @@ async function seedFlagshipProjectIfMissing() {
           row.coordW !== c.w ||
           row.coordH !== c.h)
       ) {
+        patch.coordX = c.x;
+        patch.coordY = c.y;
+        patch.coordW = c.w;
+        patch.coordH = c.h;
+      }
+      if (!row.dimensions && poly?.dimensions) {
+        patch.dimensions = poly.dimensions;
+      }
+      if ((!row.category || row.category === "Clasic") && poly?.category) {
+        patch.category = poly.category;
+      }
+
+      if (Object.keys(patch).length > 0) {
         await prisma.projectPlot.update({
           where: { id: row.id },
-          data: { coordX: c.x, coordY: c.y, coordW: c.w, coordH: c.h },
+          data: patch,
         });
       }
     }

@@ -2,7 +2,7 @@ export interface BrochurePlotRow {
   phase: "AUREON BREEZE" | "AUREON BREEZE EXTENSION";
   plotNumber: string;
   areaSqFt: number;
-  category?: "Luxury" | "Premium" | "Clasic";
+  category?: "Luxury" | "Premium" | "Classic";
   roadWidthFt?: number;
   availability?: "ENQUIRE" | "AVAILABLE" | "RESERVED" | "SOLD";
 }
@@ -12,7 +12,7 @@ function expandRange(
   start: number,
   end: number,
   areaSqFt: number,
-  category?: "Luxury" | "Premium" | "Clasic"
+  category?: "Luxury" | "Premium" | "Classic"
 ): BrochurePlotRow[] {
   const rows: BrochurePlotRow[] = [];
   for (let n = start; n <= end; n++) {
@@ -163,14 +163,14 @@ export const AUREON_BREEZE_EXTENSION_PLOTS: BrochurePlotRow[] = [
   { phase: "AUREON BREEZE EXTENSION", plotNumber: "87", areaSqFt: 1565.0, category: "Premium" },
   { phase: "AUREON BREEZE EXTENSION", plotNumber: "88", areaSqFt: 1589.5, category: "Premium" },
 
-  // Clasic (Amber/Peach in brochure)
-  { phase: "AUREON BREEZE EXTENSION", plotNumber: "17", areaSqFt: 577.0, category: "Clasic" },
-  ...expandRange("AUREON BREEZE EXTENSION", 18, 20, 576.0, "Clasic"),
-  { phase: "AUREON BREEZE EXTENSION", plotNumber: "21", areaSqFt: 574.5, category: "Clasic" },
-  ...expandRange("AUREON BREEZE EXTENSION", 24, 27, 656.5, "Clasic"),
-  ...expandRange("AUREON BREEZE EXTENSION", 29, 36, 563.0, "Clasic"),
-  { phase: "AUREON BREEZE EXTENSION", plotNumber: "67", areaSqFt: 651.0, category: "Clasic" },
-  { phase: "AUREON BREEZE EXTENSION", plotNumber: "68", areaSqFt: 656.0, category: "Clasic", availability: "AVAILABLE" },
+  // Classic (Amber/Peach in brochure)
+  { phase: "AUREON BREEZE EXTENSION", plotNumber: "17", areaSqFt: 577.0, category: "Classic" },
+  ...expandRange("AUREON BREEZE EXTENSION", 18, 20, 576.0, "Classic"),
+  { phase: "AUREON BREEZE EXTENSION", plotNumber: "21", areaSqFt: 574.5, category: "Classic" },
+  ...expandRange("AUREON BREEZE EXTENSION", 24, 27, 656.5, "Classic"),
+  ...expandRange("AUREON BREEZE EXTENSION", 29, 36, 563.0, "Classic"),
+  { phase: "AUREON BREEZE EXTENSION", plotNumber: "67", areaSqFt: 651.0, category: "Classic" },
+  { phase: "AUREON BREEZE EXTENSION", plotNumber: "68", areaSqFt: 656.0, category: "Classic", availability: "AVAILABLE" },
 ];
 
 export const AUREON_BREEZE_SEED = {
@@ -189,6 +189,8 @@ export const AUREON_BREEZE_SEED = {
   brochureUrl: "/docs/aureon-breeze-brochure.pdf",
   galleryImages: JSON.stringify([
     "/images/projects/aureon-breeze/hero.jpg",
+    "/images/projects/aureon-breeze/aerial-3d.png",
+    "/images/projects/aureon-breeze/gate-view-3d.png",
     "/images/projects/aureon-breeze/amenities.jpg",
     "/images/projects/aureon-breeze/location-advantages.jpg",
     "/images/projects/aureon-breeze/master-layout.jpg",
@@ -275,7 +277,7 @@ export const AUREON_BREEZE_SEED = {
     categories: [
       { label: "Luxury Plots", count: 15, range: "613.5 – 2371.5 sq.ft", color: "emerald" },
       { label: "Premium Plots", count: 54, range: "1201.0 – 1794.0 sq.ft", color: "slate" },
-      { label: "Clasic Plots", count: 20, range: "563.0 – 656.5 sq.ft", color: "amber" },
+      { label: "Classic Plots", count: 20, range: "563.0 – 656.5 sq.ft", color: "amber" },
     ],
     note: "AUREON BREEZE EXTENSION is tracked separately from AUREON BREEZE (Plots 1–169) in the master layout and plot schedule.",
   }),
@@ -301,7 +303,7 @@ export const AUREON_BREEZE_SEED = {
     },
     {
       question: "What is the difference between AUREON BREEZE and AUREON BREEZE EXTENSION?",
-      answer: "AUREON BREEZE comprises Plots 1 to 169 with Park I and Park II, whereas AUREON BREEZE EXTENSION comprises Plots 1 to 89 (categorized in the brochure into Luxury, Premium, and Clasic plots) adjacent to Park III.",
+      answer: "AUREON BREEZE comprises Plots 1 to 169 with Park I and Park II, whereas AUREON BREEZE EXTENSION comprises Plots 1 to 89 (categorized in the brochure into Luxury, Premium, and Classic plots) adjacent to Park III.",
     },
     {
       question: "How can I check current plot availability and pricing?",
