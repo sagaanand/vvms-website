@@ -301,8 +301,8 @@ export default function ProjectLayout3DClient({
             </div>
             <p className="text-[10px] text-slate-400 hidden md:block">
               {canEdit
-                ? "Click any plot across 2D Cycles Map or WebGL 3D Walkthrough to inspect or update live status"
-                : "Read-only availability explorer • Switch between 2D Cycles Map & WebGL 3D Walkthrough"}
+                ? "Click any plot in 2D or 3D view to inspect or update live status"
+                : "Read-only availability explorer • Switch between 2D & 3D views"}
             </p>
           </div>
         </div>
@@ -352,7 +352,7 @@ export default function ProjectLayout3DClient({
               }`}
             >
               <MapIcon className="w-3 h-3" />
-              <span>2D Cycles</span>
+              <span>2D</span>
             </button>
             <button
               type="button"
@@ -364,7 +364,7 @@ export default function ProjectLayout3DClient({
               }`}
             >
               <Box className="w-3 h-3" />
-              <span>3D WebGL</span>
+              <span>3D</span>
             </button>
             <button
               type="button"
